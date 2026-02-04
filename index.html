@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Sentiment Analyzer</title>
+<style>
+body { font-family: Arial, sans-serif; padding: 30px; }
+textarea { width: 100%; height: 100px; margin-bottom: 10px; }
+button { padding: 10px 20px; }
+#result { margin-top: 20px; font-size: 1.2em; }
+</style>
+</head>
+<body>
+<h1>Social Media Sentiment Analyzer</h1>
+<textarea id="inputText" placeholder="Enter text here..."></textarea>
+<br>
+<button onclick="predictSentiment()">Predict Sentiment</button>
+<div id="result"></div>
+
+<script>
+async function predictSentiment() {
+    const text = document.getElementById("inputText").value;
+    if (!text) return alert("Please enter some text");
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: text })
+        });
+
+        const data = await response.json();
+        document.getElementById("result").innerHTML =
+            `Sentiment: <b>${data.sentiment_label}</b><br>Score: ${data.sentiment_score.toFixed(3)}`;
+    } catch (err) {
+        console.error(err);
+        document.getElementById("result").innerText = "Error: could not reach API";
+    }
+}
+</script>
+</body>
+</html>
